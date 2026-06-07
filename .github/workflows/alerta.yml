@@ -1,0 +1,36 @@
+name: Alerta CI
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  hola-mundo:
+    name: Ejecutar Hola Mundo y notificar
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Ejecutar programa Hola Mundo
+        id: hola_mundo
+        run: node hola-mundo.js
+
+      - name: Enviar notificacion a ntfy
+        if: always()
+        run: |
+          curl -fsS \
+            -H "Title: GitHub Actions - Push en main" \
+            -H "Tags: bell" \
+            -d "Repositorio: ${{ github.repository }} | Rama: ${{ github.ref_name }} | Autor: ${{ github.actor }} | Commit: ${{ github.sha }} | Resultado: ${{ steps.hola_mundo.outcome }}" \
+            https://ntfy.sh/devops-itla
